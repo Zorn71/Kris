@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kris AI</title>
+<style>
+body {
+  background: #101827;
+  color: white;
+  font-family: Arial;
+  text-align: center;
+  padding: 25px;
+}
+textarea {
+  width: 95%;
+  height: 130px;
+  font-size: 18px;
+  border-radius: 12px;
+  padding: 10px;
+}
+button {
+  padding: 15px 25px;
+  margin: 15px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 18px;
+  background: #2878ff;
+  color: white;
+}
+</style>
+</head>
+<body>
+
+<h1>KRIS AI</h1>
+<p>Твой голосовой помощник</p>
+
+<textarea id="message" placeholder="Напиши текст, который Kris должен произнести..."></textarea>
+<br>
+<button onclick="speak()">🔊 Говорить</button>
+<p id="status">Готов к работе</p>
+<audio id="player" controls></audio>
+
+<script>
+async function speak() {
+  const text = document.getElementById("message").value;
+  const status = document.getElementById("status");
+
+  if (!text.trim()) {
+    status.textContent = "Напиши текст";
+    return;
+  }
+
+  status.textContent = "Создаю голос...";
+
+  try {
+    const response = await fetch(
+      "https://kris-646e.onrender.com/tts",
+      {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({text})
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(await response.text());
+    }
+
+    const audio = await response.blob();
+    const url = URL.createObjectURL(audio);
+    const player = document.getElementById("player");
+    player.src = url;
+    await player.play();
+
+    status.textContent = "Kris говорит!";
+  } catch (error) {
+    status.textContent = "Ошибка: " + error.message;
+  }
+}
+</script>
+
+</body>
+</html>
